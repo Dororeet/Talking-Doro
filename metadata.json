@@ -1,0 +1,6 @@
+{
+  "name": "Talking Doro",
+  "description": "Interactive 3D virtual pet game featuring Doro in a cozy sunlit living room with voice repeat, petting, treats, bath bubbles, dancing, and nap mode.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

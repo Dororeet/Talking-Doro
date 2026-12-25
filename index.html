@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Talking Doro</title>
+    <meta name="description" content="Interactive 3D virtual pet game featuring Doro in a cozy sunlit living room with voice repeat, petting, treats, bath bubbles, dancing, and nap mode." />
+    <meta property="og:title" content="Talking Doro" />
+    <meta property="og:description" content="Interactive 3D virtual pet game featuring Doro in a cozy sunlit living room with voice repeat, petting, treats, bath bubbles, dancing, and nap mode." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f6edf3" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="TalkingDoro" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body style="margin:0;background-color:#f6edf3;color:#2b1b2e;font-family:'Nunito',system-ui,sans-serif;">
+    <div id="root">
+      <div id="doro-boot" style="display:flex;height:100vh;width:100vw;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:24px;box-sizing:border-box;">
+        <img src="/assets/aistudio/Doro_chilling_3_2db328d9.png" alt="Doro" style="width:112px;height:112px;object-fit:contain;" />
+        <div style="font-size:22px;font-weight:800;letter-spacing:-0.01em;">Loading Talking Doro...</div>
+        <div id="doro-boot-msg" style="max-width:420px;font-size:13px;font-weight:700;color:#6e5478;word-break:break-word;display:none;"></div>
+        <button id="doro-boot-retry" type="button" style="display:none;margin-top:6px;padding:10px 22px;border-radius:12px;border:2px solid #2b1b2e;background:#f7b3d6;color:#2b1b2e;font-weight:800;font-size:14px;box-shadow:0 3px 0 #2b1b2e;cursor:pointer;">Reload Game</button>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var bootMsg = document.getElementById('doro-boot-msg');
+        var retryBtn = document.getElementById('doro-boot-retry');
+        function stillBooting() { return !!document.getElementById('doro-boot'); }
+        function showBootError(text) {
+          if (!stillBooting()) return;
+          if (bootMsg) { bootMsg.textContent = text; bootMsg.style.display = 'block'; }
+          if (retryBtn) { retryBtn.style.display = 'inline-block'; }
+        }
+        function forceReload() {
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('reload', String(Date.now()));
+            window.location.replace(u.toString());
+          } catch (e) {
+            window.location.reload();
+          }
+        }
+        if (retryBtn) retryBtn.addEventListener('click', forceReload);
+        window.addEventListener('error', function (ev) {
+          if (!stillBooting()) return;
+          var t = ev && ev.target;
+          if (t && t.tagName === 'SCRIPT') {
+            var key = 'doro_auto_reloaded';
+            try {
+              if (!sessionStorage.getItem(key)) {
+                sessionStorage.setItem(key, '1');
+                forceReload();
+                return;
+              }
+            } catch (e) {}
+            showBootError('A game script failed to load (' + (t.src || 'module') + '). Please reload.');
+            return;
+          }
+          showBootError((ev && ev.message) || 'Unexpected startup error.');
+        }, true);
+        window.addEventListener('unhandledrejection', function (ev) {
+          if (!stillBooting()) return;
+          var reason = ev && ev.reason;
+          showBootError((reason && (reason.message || String(reason))) || 'Startup promise rejected.');
+        });
+        window.setTimeout(function () {
+          if (stillBooting() && bootMsg && bootMsg.style.display === 'none') {
+            showBootError('Still loading files. Tap Reload Game if this takes too long.');
+          }
+        }, 6000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
